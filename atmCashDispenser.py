@@ -11,59 +11,76 @@ payment is not possible. Sample input: amount=1300; denominations=[500,200,100].
 notes of Rs. 500, 1 note of Rs. 200, 1 note of Rs. 100; total notes=4.
 """
 
-balence = 0
+balance = 0
+denominations = [500, 200, 100]  # available denominations in descending order
 
-def deposit(balence, amount): # deposit function to add amount to balence
-    balence += amount
-    return balence
+def deposit(balance, amount): # deposit function to add amount to balance
+    balance += amount
+    return balance
    
 def display_menu():
-     print("1.check Bank Balence \n2.Add amount \n3.Withdrw Money\n4.Exit") # display menu function to display the options
-     choice = int(input("enter your choice : "))
+     print("1.Check Bank Balance \n2.Add amount \n3.Withdraw Money\n4.Exit") # display menu function to display the options
+     try:
+         choice = int(input("Enter your choice : "))
+     except ValueError:
+         choice = 0 # invalid choice (letters or symbols entered)
      return choice
 
-def balance_check(balence): #check balence function to display the current balence
-    print(f"Your account balance is => {balence}")
+def balance_check(balance): #check balance function to display the current balance
+    print(f"Your account balance is => {balance}")
 
-def withdraw(balence, withdraw_amount): #withdraw function to withdraw the amount from balence
+def withdraw(balance, withdraw_amount, cash): #withdraw function to withdraw the amount from balance, cash = available denominations
+    if withdraw_amount <= 0: # reject zero and negative amounts
+        print("Amount must be greater than zero.")
+        return balance
     original_amount = withdraw_amount
-    cash = [500,200,100] # available denominations
     notes = {}
-    for note in cash:
+    for note in cash: # largest denomination first
         if withdraw_amount >= note:
             notes[note] = withdraw_amount // note
             withdraw_amount = withdraw_amount % note
     if withdraw_amount > 0:
         print("Exact payment is not possible with the available denominations.")
     else:
-        balence -= original_amount
+        balance -= original_amount
         print("Dispensed notes:")
         for note, count in notes.items():
             print(f"{count} notes of Rs. {note}")
         print(f"Total notes = {sum(notes.values())}")
-    return balence
+    return balance
 
 while True:
     choice = display_menu()
     if choice == 1:
-        balance_check(balence)
+        balance_check(balance)
 
     if choice == 2:
-        amount = int(input("Enter amount to deposit: "))
-        balence = deposit(balence, amount)
-        print("Amount added successfully")
-
+        try:
+            amount = int(input("Enter amount to deposit: "))
+            if amount <= 0:
+                print("Amount must be greater than zero.")
+            else:
+                balance = deposit(balance, amount)
+                print("Amount added successfully")
+        except ValueError:
+            print("Invalid input. Enter a whole number.")
 
     if choice == 3:
-        withdraw_amount = int(input("Enter amount to withdraw: "))
-        if withdraw_amount > balence:
-            print("Insufficient balance. Please add funds to your account.")
-        else:
-            balence = withdraw(balence, withdraw_amount)
-            print(f"Your new account balance is => {balence}")
+        try:
+            withdraw_amount = int(input("Enter amount to withdraw: "))
+            if withdraw_amount > balance:
+                print("Insufficient balance. Please add funds to your account.")
+            else:
+                balance = withdraw(balance, withdraw_amount, denominations)
+                # print(f"Your new account balance is => {balance}")
+        except ValueError:
+            print("Invalid input. Enter a whole number.")
         # print("Thank you for using our ATM service")
         # break
 
     if choice == 4 :
         print("Thank you for using our ATM service")
         break
+
+    if choice not in (1, 2, 3, 4):
+        print("Invalid choice. Enter a number from 1 to 4.")
