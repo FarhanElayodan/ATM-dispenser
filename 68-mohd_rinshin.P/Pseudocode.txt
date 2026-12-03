@@ -1,0 +1,12 @@
+START
+  INPUT amount, denominations (descending)
+  IF amount <= 0 OR any denomination <= 0 THEN print error, STOP
+  remaining = amount
+  FOR each note in denominations
+      IF remaining >= note THEN
+          count = remaining DIV note
+          remaining = remaining MOD note
+          store count for note
+  IF remaining > 0 THEN print "Exact payment not possible"
+  ELSE print notes and total
+END
